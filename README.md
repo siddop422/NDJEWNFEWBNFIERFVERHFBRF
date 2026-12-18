@@ -1,35 +1,36 @@
-# Orbit 3D Calculator
+# BLOCKBOUND — Endless Wilds
 
-A small native Windows scientific calculator with a raised, 3D-style interface. It is written in C++ using the Windows API and GDI, so it does not need Electron, Python, a browser runtime, or an internet connection.
+A compact offline 3D voxel survival sandbox for Windows and Android. Built in C with [raylib 6.2](https://github.com/raysan5/raylib). Terrain is generated from world coordinates and streamed in chunks as you explore.
 
 ## Features
+- Procedural, effectively endless terrain with chunk streaming
+- Pixel-art textures for grass, dirt, stone, sand, wood, leaves, planks, and crafting tables (generated locally)
+- Procedural trees with trunks and leaf canopies
+- First-person movement, jumping, mining, and block placement
+- Hotbar, block inventory, and basic crafting
+- Craft planks from logs, sticks from planks, a crafting table, and a wooden pickaxe
+- Desktop keyboard/mouse controls and Android touch controls
+- Fully offline at runtime; no external asset pack or network connection required
 
-- 3D-inspired raised keys, shadows, bevels, and a dark display panel
-- Standard arithmetic, parentheses, powers, percentages, and sign toggle
-- Scientific functions: sin, cos, tan, square root, square, reciprocal, ln, and log
-- Pi constant
-- Keyboard support: digits, `+`, `-`, `*`, `/`, `^`, parentheses, `%`, Enter, Backspace, Delete, and Escape
-- Expression parsing with divide-by-zero and invalid-math checks
-- Resizable window and high-DPI font scaling
-- Fully offline; no external assets or runtime dependencies
+## Controls
 
-**Trigonometry uses radians.**
+**Windows:** WASD move, mouse look, Space jump, left click mine, right click place, mouse wheel or 1–8 select hotbar, E opens crafting, Escape closes crafting, F1 toggles help.
 
-## Download the Windows executable
+**Android:** Landscape orientation. Left touch area moves, drag on the right side to look, and use Mine, Place, Jump, and Craft buttons.
 
-Every push to `main` and every manual workflow run builds an x64 Windows executable. Open the repository's **Releases** page and download the newest `Orbit3DCalculator.exe` (or the ZIP). The workflow also saves both files as a downloadable Actions artifact.
+## Build
 
-## Build it yourself
+The GitHub Actions workflow fetches official raylib 6.2 source, builds the Windows executable, and compiles an Android APK with the Android NDK. It publishes both installable files and a combined ZIP to the latest GitHub Release and uploads them as an Actions artifact.
 
-Open an x64 Native Tools Command Prompt for Visual Studio with the C++ desktop workload installed, then run:
+For a local Windows build, clone raylib 6.2 into `raylib/`, install CMake and a C compiler, then run:
 
-```bat
-cl /nologo /std:c++17 /utf-8 /EHsc /O1 /Os /MT /GL /Gy /Gw /DNDEBUG /DUNICODE /D_UNICODE calculator.cpp /Fe:Orbit3DCalculator.exe /link /LTCG /OPT:REF /OPT:ICF /INCREMENTAL:NO /SUBSYSTEM:WINDOWS user32.lib gdi32.lib
+```powershell
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
 ```
 
-The build uses only Windows system libraries. Link-time optimization and the static runtime are enabled to keep the result compact and avoid requiring users to install a separate C++ runtime.
+For Android, install Android SDK/NDK and CMake 3.22.1, clone raylib 6.2 into `app/src/main/cpp/raylib/`, then run `gradle :app:assembleDebug`.
 
-## Project structure
+## Third-party code
 
-- `calculator.cpp` — complete native application
-- `.github/workflows/build-windows.yml` — Windows x64 build and release workflow
+raylib is fetched at build time from its official repository and is licensed under zlib/libpng. Game code and runtime-generated textures in this project are original.
