@@ -353,8 +353,7 @@ int main(void){
 }
 
 #if defined(_WIN32)
-#include <windows.h>
-int WINAPI WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR commandLine, int showCommand)
+int __stdcall WinMain(void *instance, void *previous, char *commandLine, int showCommand)
 {
     (void)instance;
     (void)previous;
