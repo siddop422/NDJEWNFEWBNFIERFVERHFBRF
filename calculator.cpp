@@ -11,8 +11,10 @@
 #include <cctype>
 #include <cmath>
 #include <cstdlib>
+#include <clocale>
 #include <iomanip>
 #include <limits>
+#include <locale>
 #include <sstream>
 #include <stdexcept>
 #include <string>
@@ -625,10 +627,14 @@ LRESULT CALLBACK windowProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lPara
             TrackMouseEvent(&event);
             g_trackingMouse = true;
         }
-        const int next = buttonAt(GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam));
-        const int equalIndex = static_cast<int>(g_buttons.size());
-        const int actual = (GET_Y_LPARAM(lParam) >= 0 && GET_Y_LPARAM(lParam) < 0) ? -1 : next;
-        (void)equalIndex;
+        const int x = GET_X_LPARAM(lParam);
+        const int y = GET_Y_LPARAM(lParam);
+        const int next = buttonAt(x, y);
+        RECT client{};
+        GetClientRect(hwnd, &client);
+        const bool overEquals = y >= client.bottom - 76 && y < client.bottom - 22 &&
+                                x >= kMargin && x < client.right - kMargin;
+        const int actual = overEquals ? static_cast<int>(g_buttons.size()) : next;
         if (actual != g_hovered) {
             g_hovered = actual;
             InvalidateRect(hwnd, nullptr, FALSE);
