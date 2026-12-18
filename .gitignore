@@ -1,0 +1,7 @@
+*.obj
+*.pdb
+*.ilk
+*.exp
+*.lib
+Orbit3DCalculator.exe
+Orbit3DCalculator-Windows-x64.zip
