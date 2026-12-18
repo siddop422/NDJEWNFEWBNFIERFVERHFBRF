@@ -598,7 +598,7 @@ LRESULT CALLBACK windowProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lPara
     case WM_GETMINMAXINFO: {
         auto* info = reinterpret_cast<MINMAXINFO*>(lParam);
         info->ptMinTrackSize.x = 420;
-        info->ptMinTrackSize.y = 670;
+        info->ptMinTrackSize.y = 650;
         return 0;
     }
     case WM_ERASEBKGND:
@@ -743,7 +743,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int showCommand) {
     wc.lpszClassName = L"Orbit3DCalculatorWindow";
     if (!RegisterClassExW(&wc)) return 1;
 
-    RECT desired{0, 0, 480, 740};
+    RECT desired{0, 0, 480, 690};
     AdjustWindowRect(&desired, WS_OVERLAPPEDWINDOW, FALSE);
     HWND hwnd = CreateWindowExW(
         0, wc.lpszClassName, L"Orbit 3D Calculator",
