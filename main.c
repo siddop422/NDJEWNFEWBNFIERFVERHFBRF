@@ -351,3 +351,15 @@ int main(void){
     }
     cleanup();CloseWindow();return 0;
 }
+
+#if defined(_WIN32)
+#include <windows.h>
+int WINAPI WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR commandLine, int showCommand)
+{
+    (void)instance;
+    (void)previous;
+    (void)commandLine;
+    (void)showCommand;
+    return main();
+}
+#endif
