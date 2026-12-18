@@ -1,27 +1,33 @@
 plugins {
     id 'com.android.application'
 }
-
 android {
-    namespace 'com.siddop422.orbitcalculator'
+    namespace 'com.siddop422.blockbound'
     compileSdk 35
-
     defaultConfig {
-        applicationId 'com.siddop422.orbitcalculator'
+        applicationId 'com.siddop422.blockbound'
         minSdk 23
         targetSdk 28
         versionCode 1
         versionName '1.0'
+        ndk { abiFilters 'arm64-v8a', 'armeabi-v7a' }
+        externalNativeBuild {
+            cmake {
+                arguments '-DANDROID_PLATFORM=android-23'
+                cFlags '-std=c99 -O2'
+            }
+        }
     }
-
     buildTypes {
+        debug { minifyEnabled false }
         release {
             minifyEnabled true
-            shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
-
+    externalNativeBuild {
+        cmake { path file('src/main/cpp/CMakeLists.txt'); version '3.22.1' }
+    }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
