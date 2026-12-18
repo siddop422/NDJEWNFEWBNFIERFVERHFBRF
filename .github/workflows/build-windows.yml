@@ -1,0 +1,52 @@
+name: Build tiny Windows calculator
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up the MSVC compiler
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Compile compact x64 executable
+        shell: cmd
+        run: >-
+          cl /nologo /std:c++17 /utf-8 /EHsc /O1 /Os /MT /GL /Gy /Gw /DNDEBUG /DUNICODE /D_UNICODE
+          calculator.cpp /Fe:Orbit3DCalculator.exe /link /LTCG /OPT:REF /OPT:ICF /INCREMENTAL:NO
+          /SUBSYSTEM:WINDOWS user32.lib gdi32.lib
+
+      - name: Package executable
+        shell: pwsh
+        run: |
+          Compress-Archive -Path Orbit3DCalculator.exe -DestinationPath Orbit3DCalculator-Windows-x64.zip -CompressionLevel Optimal -Force
+          Get-Item Orbit3DCalculator.exe, Orbit3DCalculator-Windows-x64.zip | Select-Object Name, Length
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Orbit-3D-Calculator-Windows-x64
+          path: |
+            Orbit3DCalculator.exe
+            Orbit3DCalculator-Windows-x64.zip
+          if-no-files-found: error
+
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: calculator-build-${{ github.run_number }}
+          name: Orbit 3D Calculator build ${{ github.run_number }}
+          make_latest: true
+          generate_release_notes: true
+          files: |
+            Orbit3DCalculator.exe
+            Orbit3DCalculator-Windows-x64.zip
