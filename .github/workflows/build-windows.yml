@@ -1,4 +1,4 @@
-name: Build Orbit 3D Calculator for Windows and Android
+name: Build Blockbound for Windows and Android
 
 on:
   push:
@@ -15,15 +15,31 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
 
+      - name: Fetch raylib 6.2 source
+        shell: pwsh
+        run: |
+          git clone --depth 1 --branch 6.2 https://github.com/raysan5/raylib.git raylib
+          New-Item -ItemType Directory -Force app/src/main/cpp/raylib | Out-Null
+          Copy-Item raylib/* app/src/main/cpp/raylib/ -Recurse -Force
+          Copy-Item raylib/.* app/src/main/cpp/raylib/ -Recurse -Force -ErrorAction SilentlyContinue
+
       - name: Set up the MSVC compiler
         uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
 
-      - name: Compile compact x64 Windows executable
-        shell: cmd
-        run: >-
-          cl /nologo /std:c++17 /utf-8 /EHsc /O1 /Os /MT /GL /Gy /Gw /DNDEBUG /DUNICODE /D_UNICODE
-          calculator.cpp /Fe:Orbit3DCalculator.exe /link /LTCG /OPT:REF /OPT:ICF /INCREMENTAL:NO
-          /SUBSYSTEM:WINDOWS user32.lib gdi32.lib
+      - name: Configure Windows build
+        shell: pwsh
+        run: cmake -S . -B build -A x64 -DPLATFORM=Desktop -DBUILD_EXAMPLES=OFF -DSUPPORT_MODULE_RAUDIO=OFF -DSUPPORT_MODULE_RMODELS=ON
+
+      - name: Compile Windows x64 executable
+        shell: pwsh
+        run: |
+          cmake --build build --config Release --parallel
+          $exe = Get-ChildItem build -Filter Blockbound.exe -Recurse | Select-Object -First 1
+          if (!$exe) { throw "Blockbound.exe was not produced" }
+          Copy-Item $exe.FullName ./Blockbound.exe
+          Get-Item ./Blockbound.exe | Select-Object Name, Length
 
       - name: Set up Java 17
         uses: actions/setup-java@v4
@@ -36,48 +52,47 @@ jobs:
         with:
           packages: 'platform-tools'
 
-      - name: Install Android API 35
+      - name: Install Android API, NDK, and CMake
         shell: pwsh
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+        run: |
+          sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018" "cmake;3.22.1"
 
       - name: Set up Gradle 8.9
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      - name: Build installable Android APK
+      - name: Build Android APK
         shell: pwsh
         run: |
           gradle --no-daemon --stacktrace :app:assembleDebug
-          Copy-Item app/build/outputs/apk/debug/app-debug.apk Orbit3DCalculator-Android.apk
-          Get-Item Orbit3DCalculator.exe, Orbit3DCalculator-Android.apk | Select-Object Name, Length
+          Copy-Item app/build/outputs/apk/debug/app-debug.apk ./Blockbound-Android.apk
+          Get-Item ./Blockbound.exe, ./Blockbound-Android.apk | Select-Object Name, Length
 
-      - name: Package platform downloads
+      - name: Package Windows and Android builds
         shell: pwsh
         run: |
-          Compress-Archive -Path Orbit3DCalculator.exe -DestinationPath Orbit3DCalculator-Windows-x64.zip -CompressionLevel Optimal -Force
-          Compress-Archive -Path Orbit3DCalculator.exe, Orbit3DCalculator-Android.apk -DestinationPath Orbit3DCalculator-All-Platforms.zip -CompressionLevel Optimal -Force
+          Compress-Archive -Path ./Blockbound.exe, ./Blockbound-Android.apk -DestinationPath ./Blockbound-Windows-Android.zip -CompressionLevel Optimal -Force
 
-      - name: Upload build artifacts
+      - name: Upload combined downloads
         uses: actions/upload-artifact@v4
         with:
-          name: Orbit-3D-Calculator-Windows-Android
+          name: Blockbound-Windows-Android
           path: |
-            Orbit3DCalculator.exe
-            Orbit3DCalculator-Android.apk
-            Orbit3DCalculator-Windows-x64.zip
-            Orbit3DCalculator-All-Platforms.zip
+            Blockbound.exe
+            Blockbound-Android.apk
+            Blockbound-Windows-Android.zip
           if-no-files-found: error
+          compression-level: 0
 
       - name: Publish GitHub release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: calculator-build-${{ github.run_number }}
-          name: Orbit 3D Calculator build ${{ github.run_number }}
+          tag_name: blockbound-build-${{ github.run_number }}
+          name: Blockbound build ${{ github.run_number }}
           make_latest: true
           generate_release_notes: true
           files: |
-            Orbit3DCalculator.exe
-            Orbit3DCalculator-Android.apk
-            Orbit3DCalculator-Windows-x64.zip
-            Orbit3DCalculator-All-Platforms.zip
+            Blockbound.exe
+            Blockbound-Android.apk
+            Blockbound-Windows-Android.zip
